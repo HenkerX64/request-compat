@@ -125,12 +125,11 @@ transport itself sits under a Symbol key, which options never reach.
   range of the core release that ships the contract, dependency `undici` exactly `8.12.4` (8.12.2+
   fixes GHSA-2m5v-pch6-74hx; the engine depends on its message text and call order),
   `engines.node` `>=22.19`.
-- Releases start as `1.0.0-beta.0` with dist-tag `next`; npm also pointed `latest` at that first
-  version, and `latest` moves on with `1.0.0`, once the A/B harness of real dependents passes on the
-  engine. A tag `undici-v<version>` publishes through `.github/workflows/release-engine.yml`.
-- Consumers: `"request": "npm:request-compat-undici@next"` during the beta (a range like `^1` does
-  not match a prerelease), `"npm:request-compat-undici@^1"` from 1.0.0 on, plus
-  `"overrides": { "request": "$request" }`.
+- Releases started as `1.0.0-beta.0` with dist-tag `next`; `1.0.0` (2026-12-02, dist-tag `latest`)
+  followed once real dependents (steam-badge-unlocker and the-steam-awards on Steam, request-promise
+  4.2.6, coveralls 3.1.1) gave the same results on the engine and on Node's transport. A tag
+  `undici-v<version>` publishes through `.github/workflows/release-engine.yml`.
+- Consumers: `"request": "npm:request-compat-undici@^1"` plus `"overrides": { "request": "$request" }`.
 - TLS: one undici dispatcher per TLS context (ca, cert, key, pfx, passphrase, rejectUnauthorized,
   servername, checkServerIdentity by identity, proxy), so connections and sessions are never shared
   across contexts. Proxy: the core resolves the proxy (options, environment, NO_PROXY); the engine

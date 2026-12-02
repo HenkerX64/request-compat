@@ -22,30 +22,25 @@ nothing falls back to Node's `http`.
 
 ## Status
 
-Beta. The newest beta is published under the npm dist-tag `next`. npm pointed `latest` at the
-first version, `1.0.0-beta.0`; `latest` moves on with `1.0.0`, once the packages that depend on
-`request` have been run against this engine and against Node's transport with the same results.
+Stable since `1.0.0` (dist-tag `latest`). Before it, packages that depend on `request` ran against
+this engine and against Node's transport with the same results: steam-badge-unlocker and the-steam-awards
+on Steam, the own tests of request-promise 4.2.6 and a coveralls 3.1.1 upload. What still differs from
+Node's transport is listed below.
 
 Requires Node.js 22.19 or later (the floor of undici 8). On an older Node, `require` throws an
 `Error` with `code: 'NODE_VERSION_NOT_SUPPORTED'`.
 
 ## Install
 
-```json
-{
-  "dependencies": {
-    "request": "npm:request-compat-undici@next"
-  },
-  "overrides": {
-    "request": "$request"
-  }
-}
+```sh
+npm install request@npm:request-compat-undici
+npm pkg set 'overrides.request=$request'
+npm install
 ```
 
-`require('request')` in your code stays as it is. `"$request"` gives every dependency that needs
-`request` the same package (npm 8.3 or later). A semver range like `^1` does not match a
-prerelease, so the beta needs `@next` or the exact version; from 1.0.0 on, use
-`"npm:request-compat-undici@^1"`.
+`package.json` then contains `"request": "npm:request-compat-undici@^<version>"` and
+`"overrides": {"request": "$request"}`. `require('request')` in your code stays as it is.
+`"$request"` gives every dependency that needs `request` the same package (npm 8.3 or later).
 
 With npm 10 and 11 this installs together with `request-promise-native` and other packages that
 declare a peer dependency on `request` (`request-promise-native` 1.0.9: `^2.34`), without
