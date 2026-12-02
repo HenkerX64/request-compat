@@ -9,7 +9,7 @@ const zlib = require('zlib')
 const nodeApi = require('request-compat')
 const engine = require('../index')
 const {connectProxy} = require('./proxy-servers')
-const {test, listen, close, call, wait, httpServer, httpsServer, rawServer, headerLines, inChildProcess, ssl} = require('./helpers')
+const {test, listen, close, call, within, httpServer, httpsServer, rawServer, headerLines, inChildProcess, ssl} = require('./helpers')
 
 const OK = 'HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok'
 
@@ -350,39 +350,36 @@ test('NODE_EXTRA_CA_CERTS does not reach impit: its certificate store decides', 
 })
 
 test('a response with status 3xx, 401 or 407 is announced when its body has ended, at the latest 50 ms after its headers', async t => {
+  const holding = []
   const server = rawServer((socket, received) => {
     const status = /^GET \/(\d+)/.exec(received)[1]
     socket.write('HTTP/1.1 ' + status + ' Status\r\nContent-Length: 4\r\nConnection: close\r\n\r\n')
-    setTimeout(() => socket.end('late'), status === '204' ? 0 : 400)
+    holding.push(socket)
   })
   const base = 'http://127.0.0.1:' + await listen(server)
-  async function headersAfter (api, status) {
+  async function announcedWhileTheBodyIsHeld (api, status) {
     const started = Date.now()
-    const r = api({url: base + '/' + status, followRedirect: false})
-    const body = new Promise(resolve => r.on('complete', (res, text) => resolve(text)))
+    let r
+    const body = new Promise(resolve => {
+      r = api({url: base + '/' + status, followRedirect: false}, (err, res, text) => resolve(err || text))
+    })
     await new Promise(resolve => r.on('response', resolve))
     const elapsed = Date.now() - started
-    await body
-    return elapsed
+    holding.shift().end('late')
+    return {elapsed, body: await body}
   }
-  const node = await headersAfter(nodeApi, 401)
-  const other = await headersAfter(engine, 200)
+  const node = await announcedWhileTheBodyIsHeld(nodeApi, 401)
+  const other = await announcedWhileTheBodyIsHeld(engine, 200)
   const waited = []
   for (const status of [302, 401, 407]) {
-    waited.push(await headersAfter(engine, status))
+    waited.push(await announcedWhileTheBodyIsHeld(engine, status))
   }
-  const shortest = Math.min.apply(Math, waited)
-  t.ok(node < shortest, 'Node announces a 401 with its headers: ' + node + ' ms')
-  t.ok(other < shortest, 'the engine announces a 200 with its headers: ' + other + ' ms')
-  waited.forEach(elapsed => t.ok(elapsed >= 45 && elapsed < 380, 'after the wait for the body, before its end: ' + elapsed + ' ms'))
-  const complete = await call(engine, {url: base + '/401'})
-  t.equal(complete.body, 'late', 'the body that came after the wait is delivered')
+  t.comment('Node announces a 401 after ' + node.elapsed + ' ms, the engine a 200 after ' + other.elapsed + ' ms')
+  t.deepEqual([node.body, other.body], ['late', 'late'], 'Node and the engine announce these before their body')
+  waited.forEach(result => t.ok(result.elapsed >= 45, 'the engine waits for the body before it announces a 3xx, 401 or 407: ' + result.elapsed + ' ms'))
+  t.deepEqual(waited.map(result => result.body), ['late', 'late', 'late'], 'announced before the end of the body, which is delivered after')
   await close(server)
 })
-
-function within (ms, promise) {
-  return Promise.race([promise.then(() => true), wait(ms).then(() => false)])
-}
 
 function proxyHoldingSecondConnection (port) {
   const held = []

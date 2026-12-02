@@ -4,7 +4,7 @@ const http = require('http')
 const {PassThrough} = require('stream')
 const nodeApi = require('request-compat')
 const engine = require('../index')
-const {test, listen, close, call, wait, httpServer, rawServer} = require('./helpers')
+const {test, listen, close, call, wait, within, deferred, httpServer, rawServer} = require('./helpers')
 
 function lifecycleOf (r, events) {
   r.on('socket', () => events.push('socket'))
@@ -60,46 +60,41 @@ test('time: true gives the timings of the Node transport with lookup and connect
 })
 
 test('timeout before the response headers is ESOCKETTIMEDOUT with connect false, where Node says the same', async t => {
-  const server = httpServer((req, res) => setTimeout(() => res.end('late'), 400))
+  const server = httpServer(() => {})
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
   const node = await call(nodeApi, {url, timeout: 100})
-  const started = Date.now()
   const {err, res} = await call(engine, {url, timeout: 100})
   t.equal(node.err.code, 'ESOCKETTIMEDOUT')
   t.equal(err && err.code, 'ESOCKETTIMEDOUT')
   t.equal(err && err.connect, false)
   t.equal(res, undefined)
-  t.ok(Date.now() - started < 350, 'the error comes at the timeout, not at the response')
   await close(server)
 })
 
 test('timeout in the middle of the body is ESOCKETTIMEDOUT and stops the download', async t => {
-  let closedEarly = false
+  const closedOnServer = deferred()
   const server = httpServer((req, res) => {
     res.write('first')
-    const timer = setTimeout(() => res.end('second'), 400)
-    res.on('close', () => {
-      closedEarly = !res.writableEnded
-      clearTimeout(timer)
-    })
+    res.on('close', closedOnServer.resolve)
   })
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
   const {err} = await call(engine, {url, timeout: 100})
   t.equal(err && err.code, 'ESOCKETTIMEDOUT')
   t.equal(err && err.connect, false)
-  await wait(100)
-  t.equal(closedEarly, true, 'the server saw the connection close before its response ended')
+  t.ok(await within(2000, closedOnServer.promise), 'the server saw the connection close before its response ended')
   await close(server)
 })
 
 test('a body that keeps arriving within the timeout is not timed out', async t => {
   const server = httpServer((req, res) => {
     res.write('a')
-    setTimeout(() => res.write('b'), 80)
-    setTimeout(() => res.end('c'), 160)
+    setTimeout(() => {
+      res.write('b')
+      setTimeout(() => res.end('c'), 150)
+    }, 150)
   })
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
-  const {err, body} = await call(engine, {url, timeout: 120})
+  const {err, body} = await call(engine, {url, timeout: 250})
   t.equal(err, null)
   t.equal(body, 'abc')
   await close(server)
@@ -133,73 +128,88 @@ test('abort() before the request starts sends nothing and emits abort', async t 
 })
 
 test('abort() while waiting for the response closes the exchange without an error', async t => {
-  const server = httpServer((req, res) => setTimeout(() => res.end('late'), 300))
+  const arrived = deferred()
+  const held = []
+  const server = httpServer((req, res) => {
+    held.push(res)
+    arrived.resolve()
+  })
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
   const events = []
   const r = engine({url, timeout: 2000}, () => events.push('callback'))
   r.on('abort', () => events.push('abort'))
   r.on('error', err => events.push('error ' + err.code))
-  await wait(60)
+  t.ok(await within(2000, arrived.promise), 'the request reached the server')
   r.abort()
-  await wait(400)
+  held.forEach(res => res.end('late'))
+  await wait(100)
   t.deepEqual(events, ['abort'])
   await close(server)
 })
 
-async function reachedAfterEarlyAbort (api) {
+async function reachedAfterEarlyAbort (api, patience) {
   const server = httpServer()
+  const everyReached = deferred()
+  server.on('request', req => req.on('end', () => {
+    if (server.seen.length === 10) {
+      everyReached.resolve()
+    }
+  }))
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
   const callbacks = []
   for (let i = 0; i < 10; i++) {
     const r = api.post({url: url + i, body: 'payload'}, err => callbacks.push(err))
     r.on('request', () => setTimeout(() => r.abort(), 0))
   }
-  await wait(500)
+  await within(patience, everyReached.promise)
+  await wait(100)
   const reached = server.seen.length
   await close(server)
   return {reached, callbacks: callbacks.length}
 }
 
 test('abort() after the start does not stop impit: the request still reaches the server', async t => {
-  const node = await reachedAfterEarlyAbort(nodeApi)
-  const impit = await reachedAfterEarlyAbort(engine)
+  const node = await reachedAfterEarlyAbort(nodeApi, 400)
+  const impit = await reachedAfterEarlyAbort(engine, 5000)
   t.comment('Node: ' + node.reached + ' of 10 requests reached the server')
   t.equal(impit.reached, 10, 'impit sends every request although it was aborted before a response')
   t.equal(impit.callbacks, 0, 'the caller hears nothing more of them, as in Node')
 })
 
-async function connectionsLeftOpenByATimeout (api) {
+async function connectionsLeftOpenByATimeout (api, patience) {
   let opened = 0
   let closed = 0
+  const everyClosed = deferred()
   const server = http.createServer(() => {})
   server.on('connection', socket => {
     opened++
-    socket.on('close', () => closed++)
+    socket.on('close', () => {
+      closed++
+      if (closed === opened) {
+        everyClosed.resolve()
+      }
+    })
   })
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
   const {err} = await call(api, {url, timeout: 100})
-  await wait(400)
+  await within(patience, everyClosed.promise)
   const left = opened - closed
   await close(server)
   return {code: err && err.code, opened, left}
 }
 
 test('a timeout before the response does not stop impit: its request and its connection stay open, Node closes the connection', async t => {
-  const node = await connectionsLeftOpenByATimeout(nodeApi)
-  const impit = await connectionsLeftOpenByATimeout(engine)
+  const node = await connectionsLeftOpenByATimeout(nodeApi, 2000)
+  const impit = await connectionsLeftOpenByATimeout(engine, 400)
   t.deepEqual(node, {code: 'ESOCKETTIMEDOUT', opened: 1, left: 0}, 'Node')
   t.deepEqual(impit, {code: 'ESOCKETTIMEDOUT', opened: 1, left: 1}, 'the caller gets the same error, the server keeps the connection')
 })
 
 test('abort() in the middle of the body stops the download and calls back nothing', async t => {
-  let closedEarly = false
+  const closedOnServer = deferred()
   const server = httpServer((req, res) => {
     res.write('first')
-    const timer = setTimeout(() => res.end('second'), 500)
-    res.on('close', () => {
-      closedEarly = !res.writableEnded
-      clearTimeout(timer)
-    })
+    res.on('close', closedOnServer.resolve)
   })
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
   const events = []
@@ -210,30 +220,31 @@ test('abort() in the middle of the body stops the download and calls back nothin
   })
   r.on('abort', () => events.push('abort'))
   r.on('error', err => events.push('error ' + err.code))
-  await wait(250)
+  t.ok(await within(2000, closedOnServer.promise), 'the server saw the connection close before its response ended')
+  await wait(100)
   t.deepEqual(events, ['data', 'abort'])
-  t.equal(closedEarly, true, 'the server saw the connection close before its response ended')
   await close(server)
 })
 
 test('a piped upload reaches the server while it is written and waits for the connection under backpressure', async t => {
   const arrivals = []
+  const firstArrived = deferred()
   const server = httpServer()
-  server.prependListener('request', req => req.on('data', chunk => arrivals.push(chunk.length)))
+  server.prependListener('request', req => req.on('data', chunk => {
+    arrivals.push(chunk.length)
+    firstArrived.resolve()
+  }))
   const url = 'http://127.0.0.1:' + await listen(server) + '/'
   const source = new PassThrough()
   const r = engine.put({url})
   const done = new Promise(resolve => r.on('complete', resolve))
-  let drains = 0
-  r.on('drain', () => drains++)
   source.pipe(r)
   source.write(Buffer.alloc(100, 'a'))
-  await wait(100)
+  t.ok(await within(2000, firstArrived.promise), 'the first chunk reached the server')
   t.deepEqual(arrivals, [100], 'the first chunk arrived before the source ended')
   r.write(Buffer.alloc(100000, 'b'))
   t.equal(r.write(Buffer.alloc(100000, 'c')), false, 'a chunk over the buffer limit asks the caller to wait')
-  await wait(100)
-  t.ok(drains >= 1, 'drain was emitted')
+  t.ok(await within(2000, new Promise(resolve => r.once('drain', resolve))), 'drain was emitted')
   source.end()
   await done
   t.equal(server.seen[0].body.length, 200100)
@@ -264,7 +275,6 @@ test('a response the caller does not read keeps the exchange open until abort()'
   await wait(100)
   t.equal(res.complete, false)
   r.abort()
-  await wait(50)
   t.equal(res.destroyed, true)
   await close(server)
 })

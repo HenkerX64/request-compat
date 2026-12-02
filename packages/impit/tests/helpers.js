@@ -54,6 +54,18 @@ function wait (ms) {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
+function within (ms, promise) {
+  return Promise.race([promise.then(() => true), wait(ms).then(() => false)])
+}
+
+function deferred () {
+  const settled = {}
+  settled.promise = new Promise(resolve => {
+    settled.resolve = resolve
+  })
+  return settled
+}
+
 function record (server, req, body) {
   server.seen.push({method: req.method, url: req.url, headers: req.headers, rawHeaders: req.rawHeaders, body, port: req.socket.remotePort})
 }
@@ -121,4 +133,4 @@ function headerLines (rawRequest) {
   return rawRequest.split('\r\n\r\n')[0].split('\r\n').slice(1)
 }
 
-module.exports = {test, listen, close, call, wait, httpServer, httpsServer, rawServer, headerLines, inChildProcess, trusted, ca, ssl}
+module.exports = {test, listen, close, call, wait, within, deferred, httpServer, httpsServer, rawServer, headerLines, inChildProcess, trusted, ca, ssl}
