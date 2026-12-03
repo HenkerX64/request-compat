@@ -1,5 +1,8 @@
 ## Change Log
 
+### v1.0.1 (2026/12/03)
+- Publish from request-compat/request-compat, the new home of the repository, and require request-compat 2.88.8; the code is the same as in 1.0.0 (@HenkerX64)
+
 ### v1.0.0 (2026/12/02)
 - Release as stable with the code of 1.0.0-beta.1: steam-badge-unlocker and the-steam-awards on Steam, the own tests of request-promise 4.2.6 and a coveralls 3.1.1 upload give the same results as on Node's transport (@HenkerX64)
 

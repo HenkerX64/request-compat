@@ -1,5 +1,8 @@
 ## Change Log
 
+### v2.88.8 (2026/12/03)
+- Publish from request-compat/request-compat, the new home of the repository; the code is the same as in 2.88.7 (@HenkerX64)
+
 ### v2.88.7 (2026/11/14)
 - request-#3467 Index cookies in null-prototype objects, as tough-cookie 4.1.3 does, GHSA-72xf-g2v4-qvf3 (CVE-2023-26136): a cookie for the host `__proto__` or `constructor` no longer writes to `Object.prototype` or `Object`, and a cookie named `__proto__` or after another `Object.prototype` member is stored like any other; before, `Set-Cookie: __proto__=x` failed the next request to that host with a TypeError, which ended the process on a redirect (@colincasey)
 - request-#3434 Turn more `a[]` values than `arrayLimit` (20 by default) into an object with the indices as keys, as qs 6.14.1 does, GHSA-6rw7-vpxm-498p (CVE-2025-15284); this applies to the query string of `url` when `qs` is given and to OAuth signatures (@ljharb)

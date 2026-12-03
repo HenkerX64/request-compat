@@ -1,6 +1,6 @@
 {
   "name": "request-compat-got",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "request-compat on got: the same request API and behaviour with got as the HTTP client.",
   "keywords": [
     "request",
@@ -33,7 +33,7 @@
   ],
   "dependencies": {
     "got": "16.2.0",
-    "request-compat": "2.88.7"
+    "request-compat": "2.88.8"
   },
   "engines": {
     "node": ">=22.12"

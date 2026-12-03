@@ -1,6 +1,6 @@
 {
   "name": "request-compat-undici",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "request-compat on undici: the same request API and behaviour with undici as the HTTP client.",
   "keywords": [
     "request",
@@ -32,7 +32,7 @@
     "lib/"
   ],
   "dependencies": {
-    "request-compat": "2.88.7",
+    "request-compat": "2.88.8",
     "undici": "8.12.4"
   },
   "engines": {

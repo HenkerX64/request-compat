@@ -1,6 +1,6 @@
 {
   "name": "request-compat-impit",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "request-compat on impit: the same request API and behaviour with a browser's TLS and HTTP/2 fingerprint.",
   "keywords": [
     "request",
@@ -35,7 +35,7 @@
   ],
   "dependencies": {
     "impit": "0.14.9",
-    "request-compat": "2.88.7"
+    "request-compat": "2.88.8"
   },
   "engines": {
     "node": ">=20"

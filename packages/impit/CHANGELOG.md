@@ -1,5 +1,8 @@
 ## Change Log
 
+### v1.0.0-beta.2 (2026/12/03)
+- Publish from request-compat/request-compat, the new home of the repository, and require request-compat 2.88.8; the code is the same as in 1.0.0-beta.1 (@HenkerX64)
+
 ### v1.0.0-beta.1 (2026/11/15)
 - Publish from GitHub Actions with npm provenance; the code is the same as in 1.0.0-beta.0 (@HenkerX64)
 
