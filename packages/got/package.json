@@ -16,14 +16,14 @@
     "overrides"
   ],
   "license": "Apache-2.0",
-  "homepage": "https://github.com/HenkerX64/request-compat/tree/master/packages/got#readme",
+  "homepage": "https://github.com/request-compat/request-compat/tree/master/packages/got#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HenkerX64/request-compat.git",
+    "url": "git+https://github.com/request-compat/request-compat.git",
     "directory": "packages/got"
   },
   "bugs": {
-    "url": "https://github.com/HenkerX64/request-compat/issues"
+    "url": "https://github.com/request-compat/request-compat/issues"
   },
   "main": "index.js",
   "files": [

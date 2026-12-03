@@ -1,6 +1,6 @@
 # request-compat-undici
 
-[request-compat](https://github.com/HenkerX64/request-compat) on [undici](https://github.com/nodejs/undici),
+[request-compat](https://github.com/request-compat/request-compat) on [undici](https://github.com/nodejs/undici),
 the HTTP client behind Node's `fetch`: code written for `request`, yours and your dependencies',
 runs on undici 8 without a rewrite, with the API and behaviour of `request` 2.88.2 and
 request-compat's security fixes.

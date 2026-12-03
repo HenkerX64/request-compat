@@ -1,6 +1,6 @@
 # request-compat-impit
 
-[request-compat](https://github.com/HenkerX64/request-compat) on [impit](https://github.com/apify/impit),
+[request-compat](https://github.com/request-compat/request-compat) on [impit](https://github.com/apify/impit),
 an HTTP client that sends the TLS and HTTP/2 fingerprint of a browser: code written for `request`,
 yours and your dependencies', is answered like Chrome or Firefox without a rewrite, with the API
 and behaviour of `request` 2.88.2 and request-compat's security fixes.

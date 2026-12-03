@@ -1,6 +1,6 @@
 # request-compat-got
 
-[request-compat](https://github.com/HenkerX64/request-compat) on [got](https://github.com/sindresorhus/got):
+[request-compat](https://github.com/request-compat/request-compat) on [got](https://github.com/sindresorhus/got):
 code written for `request`, yours and your dependencies', runs through got 16 without a rewrite,
 with the API and behaviour of `request` 2.88.2 and request-compat's security fixes.
 

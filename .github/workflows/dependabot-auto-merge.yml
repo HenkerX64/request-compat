@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'HenkerX64/request-compat'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'request-compat/request-compat'
     runs-on: ubuntu-latest
     steps:
       - id: metadata

@@ -1,6 +1,6 @@
 # request-compat
 
-[![Tests](https://github.com/HenkerX64/request-compat/actions/workflows/test.yml/badge.svg)](https://github.com/HenkerX64/request-compat/actions/workflows/test.yml)
+[![Tests](https://github.com/request-compat/request-compat/actions/workflows/test.yml/badge.svg)](https://github.com/request-compat/request-compat/actions/workflows/test.yml)
 
 `request` was deprecated in 2020 and gets no more fixes, yet a lot of code
 still needs it, often inside a dependency you cannot change. request-compat

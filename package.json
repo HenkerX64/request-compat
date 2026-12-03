@@ -20,13 +20,13 @@
   ],
   "version": "2.88.7",
   "author": "Mikeal Rogers <mikeal.rogers@gmail.com>",
-  "homepage": "https://github.com/HenkerX64/request-compat#readme",
+  "homepage": "https://github.com/request-compat/request-compat#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HenkerX64/request-compat.git"
+    "url": "git+https://github.com/request-compat/request-compat.git"
   },
   "bugs": {
-    "url": "https://github.com/HenkerX64/request-compat/issues"
+    "url": "https://github.com/request-compat/request-compat/issues"
   },
   "license": "Apache-2.0",
   "engines": {
