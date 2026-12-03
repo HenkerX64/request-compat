@@ -15,6 +15,47 @@ It buys you time and covers the code you cannot rewrite. Where you can
 rewrite, Node's `fetch` or another maintained HTTP client is still the
 long-term way out.
 
+## Compared with @cypress/request and postman-request
+
+`request-promise` and `request-promise-native` require `request ^2.34` as a
+peer dependency. request-compat stays on the 2.88 line, so it installs
+next to them under the name `request`. The two most-used forks of request
+do not match that range: `@cypress/request` is at 4.x, and
+`postman-request` publishes prereleases, which `^2.34` never matches.
+
+| `npm install request@npm:<fork> request-promise@4.2.6`  | npm 10.9.1 | Node (`engines`) |
+|---------------------------------------------------------|------------|------------------|
+| `request-compat@2.88.7`                                 | installs   | 6 and later      |
+| `@cypress/request@4.0.1`                                | `ERESOLVE` | 14.17 and later  |
+| `postman-request@2.88.1-postman.53`                     | `ERESOLVE` | 16 and later     |
+
+Under an override, where only a dependency needs `request`, all three
+install.
+
+## Use it
+
+Your own code: `require('request')` stays as it is.
+
+```sh
+npm install request@npm:request-compat
+```
+
+A dependency that needs `request` (npm 8.3 or later), in a POSIX shell or
+PowerShell:
+
+```sh
+npm pkg set overrides.request="npm:request-compat@^$(npm view request-compat version)"
+npm install
+```
+
+Both write the newest version as the lower bound of the range. Then check
+that every copy is replaced: `npm ls request` shows
+`request@npm:request-compat@…` for each of them.
+
+Your code and a dependency at once, npm before 8.3, yarn 1 and pnpm (not
+tested yet), how to check the result and how to go back:
+[docs/migration.md](docs/migration.md).
+
 ## What you get
 
 - **Nothing to rewrite.** Callbacks, streams, `request.defaults`,
@@ -48,30 +89,6 @@ reports; [an override](docs/migration.md#your-own-code-uses-request)
 replaces it. Tests cover each fix;
 what the fixes and the copies change is listed under
 [Cookies and query strings](#cookies-and-query-strings).
-
-## Use it
-
-Your own code: `require('request')` stays as it is.
-
-```sh
-npm install request@npm:request-compat
-```
-
-A dependency that needs `request` (npm 8.3 or later), in a POSIX shell or
-PowerShell:
-
-```sh
-npm pkg set overrides.request="npm:request-compat@^$(npm view request-compat version)"
-npm install
-```
-
-Both write the newest version as the lower bound of the range. Then check
-that every copy is replaced: `npm ls request` shows
-`request@npm:request-compat@…` for each of them.
-
-Your code and a dependency at once, npm before 8.3, yarn 1 and pnpm (not
-tested yet), how to check the result and how to go back:
-[docs/migration.md](docs/migration.md).
 
 ## Differences from request 2.88.2
 

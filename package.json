@@ -1,6 +1,6 @@
 {
   "name": "request-compat",
-  "description": "Drop-in replacement for the deprecated request 2.88.2: same API and behaviour, security fixes, tested on Node 6 to 26.",
+  "description": "Maintained drop-in fork of the deprecated request 2.88.2: same API and behaviour, security fixes, works with request-promise, tested on Node 6 to 26.",
   "keywords": [
     "request",
     "http",
@@ -13,7 +13,10 @@
     "security",
     "cve",
     "request-promise",
-    "overrides"
+    "request-promise-native",
+    "overrides",
+    "fork",
+    "maintained"
   ],
   "version": "2.88.7",
   "author": "Mikeal Rogers <mikeal.rogers@gmail.com>",
