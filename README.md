@@ -248,7 +248,7 @@ Known issues that stay as in 2.88.2 are listed in
 - [docs/tracker.md](docs/tracker.md): planned, known and rejected problems
 - [packages/undici](packages/undici/README.md): request-compat-undici, the same core on undici
 - [packages/got](packages/got/README.md): request-compat-got, the same core with got's hooks around Node's `http`
-- [packages/impit](packages/impit/README.md): request-compat-impit, the same core on impit with a browser's TLS and HTTP/2 fingerprint (beta)
+- [packages/impit](packages/impit/README.md): request-compat-impit, the same core on impit with a browser's TLS and HTTP/2 fingerprint
 - [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md): how
   changes are made and the rules they follow
 

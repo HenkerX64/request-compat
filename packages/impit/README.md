@@ -26,8 +26,10 @@ Use it for the hosts that need the fingerprint.
 
 ## Status
 
-Beta. The newest beta is published under the npm dist-tag `next`, and `latest` points at the
-newest beta as well until `1.0.0`.
+Stable since `1.0.0` (dist-tag `latest`). Before it, packages that depend on `request` ran against
+this engine and against Node's transport with the same results: steam-badge-unlocker and the-steam-awards
+on Steam, the own tests of request-promise 4.2.6 and a coveralls 3.1.1 upload. What still differs from
+Node's transport is listed below.
 
 Requires Node.js 20 or later (the floor of impit 0.14) and one of impit's prebuilt binaries
 (Linux glibc and musl, macOS, Windows; x64 and arm64), which npm installs as an optional
@@ -36,22 +38,16 @@ dependency. On an older Node, `require` throws an `Error` with
 
 ## Install
 
-```json
-{
-  "dependencies": {
-    "request": "npm:request-compat-impit@next"
-  },
-  "overrides": {
-    "request": "$request"
-  }
-}
+```sh
+npm install request@npm:request-compat-impit
+npm pkg set 'overrides.request=$request'
+npm install
 ```
 
-`require('request')` in your code stays as it is. `"$request"` gives every dependency that needs
-`request` the same package (npm 8.3 or later). A semver range like `^1` does not match a
-prerelease, so the beta needs `@next` or the exact version; from 1.0.0 on, use
-`"npm:request-compat-impit@^1"`. Do not install with `--omit=optional`: the binary is an optional
-dependency of impit.
+`package.json` then contains `"request": "npm:request-compat-impit@^<version>"` and
+`"overrides": {"request": "$request"}`. `require('request')` in your code stays as it is.
+`"$request"` gives every dependency that needs `request` the same package (npm 8.3 or later). Do
+not install with `--omit=optional`: the binary is an optional dependency of impit.
 
 With npm 10 and 11 this installs together with `request-promise-native` and other packages that
 declare a peer dependency on `request` (`request-promise-native` 1.0.9: `^2.34`), without
