@@ -363,10 +363,10 @@ test('a response with status 3xx, 401 or 407 is announced when its body has ende
     const body = new Promise(resolve => {
       r = api({url: base + '/' + status, followRedirect: false}, (err, res, text) => resolve(err || text))
     })
-    await new Promise(resolve => r.on('response', resolve))
+    const announced = await within(2000, new Promise(resolve => r.on('response', resolve)))
     const elapsed = Date.now() - started
     holding.shift().end('late')
-    return {elapsed, body: await body}
+    return {announced, elapsed, body: await body}
   }
   const node = await announcedWhileTheBodyIsHeld(nodeApi, 401)
   const other = await announcedWhileTheBodyIsHeld(engine, 200)
@@ -376,6 +376,7 @@ test('a response with status 3xx, 401 or 407 is announced when its body has ende
   }
   t.comment('Node announces a 401 after ' + node.elapsed + ' ms, the engine a 200 after ' + other.elapsed + ' ms')
   t.deepEqual([node.body, other.body], ['late', 'late'], 'Node and the engine announce these before their body')
+  t.deepEqual(waited.map(result => result.announced), [true, true, true], 'the engine announces a 3xx, 401 or 407 while its body is held')
   waited.forEach(result => t.ok(result.elapsed >= 45, 'the engine waits for the body before it announces a 3xx, 401 or 407: ' + result.elapsed + ' ms'))
   t.deepEqual(waited.map(result => result.body), ['late', 'late', 'late'], 'announced before the end of the body, which is delivered after')
   await close(server)
